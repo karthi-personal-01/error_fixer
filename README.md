@@ -1,21 +1,23 @@
 # AI Application Error-Fixing Agent
 
-This project follows the implementation plan one stage at a time. **Only Stage 1
-is implemented:** send an error message to an LLM through OpenRouter and display
-a plain-language explanation. It does not inspect files, change code, or run
-tests.
+This project follows the implementation plan one stage at a time. **Stage 1 is
+implemented:** send an error message to an LLM through OpenRouter and display a
+plain-language answer. You can use either the graphical Streamlit interface or
+the command-line interface. It does not inspect files, change code, or run tests.
 
 ## What is in this project?
 
 - `error_fixer/cli.py` accepts an error message from the command line or prompts
   for one.
+- `streamlit_app.py` provides a home page with project details and a separate
+  error solver page.
 - `error_fixer/llm.py` sends the message to OpenRouter using LangChain and
   returns the explanation.
 - `.env.example` shows which settings you need. Your real `.env` file is kept
   out of Git.
 - `requirements.txt` lists the Python packages used in Stage 1.
 
-## Step-by-step: run Stage 1 on Windows
+## Step-by-step: run the graphical interface on Windows
 
 ### 1. Install Python
 
@@ -59,7 +61,8 @@ python -m pip install -r requirements.txt
 ```
 
 `langchain-openai` provides the LangChain chat-model integration, and
-`python-dotenv` loads local settings from `.env`.
+`python-dotenv` loads local settings from `.env`. `streamlit` runs the graphical
+interface in your browser.
 
 ### 5. Add your OpenRouter settings
 
@@ -74,7 +77,19 @@ key. Keep this key private; do not paste it into source files or commit `.env`.
 The default model can be changed by editing `OPENROUTER_MODEL` in `.env` to a
 model available to your OpenRouter account.
 
-### 6. Submit a test error
+### 6. Start the app
+
+```powershell
+streamlit run streamlit_app.py
+```
+
+Streamlit opens the home page in your browser. Review the project details, then
+choose **Error Solver** in the navigation to paste an error or traceback and
+select **Get answer**.
+
+## Optional: use the command line
+
+### 1. Submit an error
 
 Pass an error in quotes:
 
@@ -94,12 +109,14 @@ environment; the agent only explains this and does not install it.
 
 ## How the program works
 
-1. `python -m error_fixer` starts `error_fixer/__main__.py`.
-2. `cli.py` gets the error text from the command line or asks you to enter it.
+1. `streamlit run streamlit_app.py` starts the graphical interface. You can
+   also use `python -m error_fixer` to start the CLI.
+2. The interface or `cli.py` gets the error text from you.
 3. `llm.py` loads `.env`, checks for the API key, and creates a LangChain
    `ChatOpenAI` client pointed at OpenRouter's API.
 4. The error is sent as a user message with a brief instruction to explain it.
-5. The returned explanation is printed in the terminal.
+5. The answer is displayed in the browser or printed in the terminal when using
+   the CLI.
 
 ## Troubleshooting
 
@@ -116,4 +133,4 @@ environment; the agent only explains this and does not install it.
 
 After Stage 1 works, the plan can progress to Stage 2 (better analysis prompts),
 then parsing, tools, and the agent loop. File inspection, approval-gated fixes,
-FastAPI, Streamlit, memory, RAG, and Docker are intentionally not included yet.
+FastAPI, memory, RAG, and Docker are intentionally not included yet.
